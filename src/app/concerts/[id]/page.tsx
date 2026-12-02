@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  ConcertBanner,
-  ConcertInfo,
-  TicketPreview,
-  VenueCard,
-  getConcertById,
-} from "@/features/concerts";
+import { ConcertBanner, ConcertInfo, VenueCard, getConcertById } from "@/features/concerts";
+import { TicketSelector } from "@/features/tickets";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -33,7 +28,7 @@ export default async function ConcertPage({ params }: Props) {
           <ConcertInfo concert={concert} />
           <VenueCard concert={concert} />
         </div>
-        <TicketPreview concert={concert} />
+        <TicketSelector concert={concert} />
       </div>
     </>
   );
