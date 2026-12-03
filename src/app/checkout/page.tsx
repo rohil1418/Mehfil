@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getConcertById } from "@/features/concerts";
+import { getConcertById } from "@/features/concerts/server";
 import { CheckoutView } from "@/features/checkout";
 
 export const metadata: Metadata = { title: "Checkout | Mehfil" };
