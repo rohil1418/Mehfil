@@ -1,11 +1,13 @@
-import { ConcertExplorer, ConcertHero, getConcerts, getFeaturedConcert } from "@/features/concerts";
+import { ConcertExplorer, ConcertHero } from "@/features/concerts";
+import { getConcerts, getFeaturedConcert } from "@/features/concerts/server";
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const [concerts, featured] = await Promise.all([getConcerts(), getFeaturedConcert()]);
 
   return (
     <>
-      <ConcertHero concert={featured} />
+      {featured && <ConcertHero concert={featured} />}
       <ConcertExplorer concerts={concerts} />
     </>
   );
