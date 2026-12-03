@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar, Footer } from "@/shared/components/layout";
 import { MotionProvider } from "@/shared/components/MotionProvider";
+import { Suspense } from "react";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
