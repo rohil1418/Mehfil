@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Genre {
+  Punjabi
+  Bollywood
+  Indie
+  Rock
+  Classical
+  EDM
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Artist {
+  id       String    @id @default(cuid())
+  name     String
+  slug     String    @unique
+  concerts Concert[]
+}
+
+model Venue {
+  id       String    @id @default(cuid())
+  name     String
+  address  String
+  city     String
+  concerts Concert[]
+
+  @@unique([name, city])
+}
+
+model Concert {
+  id         String       @id // readable slug, jaise aarav-sen-mumbai
+  artistId   String
+  venueId    String
+  tour       String
+  genre      Genre
+  date       DateTime     @db.Date
+  time       String
+  doorsOpen  String
+  ageLimit   String
+  language   String
+  colorFrom  String
+  colorTo    String
+  about      String
+  createdAt  DateTime     @default(now())
+
+  artist     Artist       @relation(fields: [artistId], references: [id])
+  venue      Venue        @relation(fields: [venueId], references: [id])
+  tiers      TicketTier[]
+  bookings   Booking[]
+
+  @@index([date])
+  @@index([genre])
+}
+
+model TicketTier {
+  id         String        @id @default(cuid())
+  concertId  String
+  name       String
+  price      Int
+  capacity   Int
+  sold       Int           @default(0)
+
+  concert    Concert       @relation(fields: [concertId], references: [id], onDelete: Cascade)
+  items      BookingItem[]
+
+  @@unique([concertId, name])
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  phone        String?
+  passwordHash String?
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+
+  bookings     Booking[]
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  reference     String        @unique
+  userId        String?
+  concertId     String
+  status        BookingStatus @default(PENDING)
+  customerName  String
+  customerEmail String
+  customerPhone String
+  subtotal      Int
+  fee           Int
+  gst           Int
+  total         Int
+  createdAt     DateTime      @default(now())
+
+  user          User?         @relation(fields: [userId], references: [id])
+  concert       Concert       @relation(fields: [concertId], references: [id])
+  items         BookingItem[]
+  payment       Payment?
+
+  @@index([userId])
+  @@index([customerEmail])
+}
+
+model BookingItem {
+  id        String     @id @default(cuid())
+  bookingId String
+  tierId    String
+  quantity  Int
+  unitPrice Int
+
+  booking   Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  tier      TicketTier @relation(fields: [tierId], references: [id])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  bookingId         String        @unique
+  provider          String        @default("razorpay")
+  providerOrderId   String?       @unique
+  providerPaymentId String?
+  amount            Int
+  status            PaymentStatus @default(CREATED)
+  createdAt         DateTime      @default(now())
+
+  booking           Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
