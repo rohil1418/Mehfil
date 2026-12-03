@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ConcertBanner, ConcertInfo, VenueCard, getConcertById } from "@/features/concerts";
+import { ConcertBanner, ConcertInfo, VenueCard } from "@/features/concerts";
+import { getConcertById } from "@/features/concerts/server";
 import { TicketSelector } from "@/features/tickets";
 
 type Props = { params: Promise<{ id: string }> };
@@ -33,3 +34,5 @@ export default async function ConcertPage({ params }: Props) {
     </>
   );
 }
+
+export const dynamic = "force-dynamic";
