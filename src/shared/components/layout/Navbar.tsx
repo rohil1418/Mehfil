@@ -13,7 +13,7 @@ const links = [
   { href: "/bookings", label: "My Bookings" },
 ];
 
-export function Navbar() {
+export function Navbar({ authSlot }: { authSlot?: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -70,12 +70,7 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/login"
-            className="rounded-xl bg-accent px-5 py-2 text-sm font-bold text-white transition-transform hover:scale-105 active:scale-95"
-          >
-            Login
-          </Link>
+          {authSlot}
           <button
             className="rounded-lg p-2 text-foreground md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
