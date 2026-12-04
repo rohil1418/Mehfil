@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ConcertBanner, ConcertInfo, VenueCard } from "@/features/concerts";
 import { getConcertById } from "@/features/concerts/server";
 import { TicketSelector } from "@/features/tickets";
+import { releaseExpiredHolds } from "@/features/bookings/server";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ConcertPage({ params }: Props) {
   const { id } = await params;
+  await releaseExpiredHolds();
   const concert = await getConcertById(id);
   if (!concert) notFound();
 
