@@ -1,7 +1,10 @@
-import type { Concert } from "@/features/concerts";
+import type { TicketTier } from "@/features/concerts";
 import { FEE_RATE, GST_RATE } from "./constants";
 
-export function calculatePricing(concert: Concert, quantities: Record<string, number>) {
+export function calculatePricing(
+  concert: { tiers: Pick<TicketTier, "name" | "price">[] },
+  quantities: Record<string, number>
+) {
   const lines = concert.tiers
     .filter((t) => (quantities[t.name] ?? 0) > 0)
     .map((t) => {
