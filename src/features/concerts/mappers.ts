@@ -26,7 +26,7 @@ export const toConcert = (r: ConcertRow): Concert => ({
   tiers: r.tiers.map((t) => ({
     name: t.name,
     price: t.price,
-    available: Math.max(t.capacity - t.sold, 0),
+    available: Math.max(t.capacity - t.sold - t.held, 0),
   })),
   about: r.about,
 });
