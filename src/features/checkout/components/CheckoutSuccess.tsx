@@ -4,7 +4,13 @@ import { motion } from "framer-motion";
 import { formatPrice } from "@/shared/lib/format";
 import { fadeUp, stagger } from "@/shared/lib/motion";
 
-export function CheckoutSuccess({ email, amount }: { email: string; amount: number }) {
+interface Props {
+  email: string;
+  amount: number;
+  reference: string;
+}
+
+export function CheckoutSuccess({ email, amount, reference }: Props) {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show" className="mx-auto max-w-md py-16 text-center">
       <motion.svg viewBox="0 0 52 52" className="mx-auto h-24 w-24 text-emerald-500" initial="hidden" animate="show">
@@ -28,13 +34,16 @@ export function CheckoutSuccess({ email, amount }: { email: string; amount: numb
         />
       </motion.svg>
       <motion.h1 variants={fadeUp} className="mt-6 font-display text-4xl font-extrabold">
-        Payment successful
+        Booking confirmed
       </motion.h1>
-      <motion.p variants={fadeUp} className="mt-2 text-muted">
+      <motion.p variants={fadeUp} className="mt-3 inline-block rounded-xl border border-dashed border-line bg-surface px-4 py-2 font-mono font-bold tracking-wider">
+        {reference}
+      </motion.p>
+      <motion.p variants={fadeUp} className="mt-3 text-muted">
         We received {formatPrice(amount)}. Your tickets will be sent to {email}.
       </motion.p>
       <motion.p variants={fadeUp} className="mt-1 text-xs text-muted">
-        Demo screen: the real booking record and QR ticket come in later steps.
+        Demo screen: the QR ticket comes in a later step.
       </motion.p>
       <motion.div variants={fadeUp}>
         <Link href="/" className="mt-6 inline-block rounded-xl bg-accent px-6 py-3 font-bold text-white">
