@@ -29,7 +29,8 @@ export async function createBookingAction(raw: unknown): Promise<ActionResult<Cr
 
   try {
     const session = await getSession();
-    const b = await createBooking(parsed.data, session?.user.id);
+    if (!session) return { ok: false, error: "Please log in to book tickets." };
+    const b = await createBooking(parsed.data, session.user.id);
     return {
       ok: true,
       data: { bookingId: b.id, reference: b.reference, total: b.total, expiresAt: b.expiresAt!.toISOString() },
