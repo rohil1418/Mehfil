@@ -2,8 +2,8 @@
 import { z } from "zod";
 import { getSession } from "@/features/auth/server";
 import { MAX_PER_TIER } from "@/features/tickets";
-import { BookingError, cancelBooking, confirmBooking, createBooking } from "./services/booking.service";
-import type { ActionResult, ConfirmedBooking, CreatedBooking } from "./types";
+import { BookingError, cancelBooking, createBooking } from "./services/booking.service";
+import type { ActionResult, CreatedBooking } from "./types";
 
 const createSchema = z.object({
   concertId: z.string().min(1),
@@ -34,15 +34,6 @@ export async function createBookingAction(raw: unknown): Promise<ActionResult<Cr
       ok: true,
       data: { bookingId: b.id, reference: b.reference, total: b.total, expiresAt: b.expiresAt!.toISOString() },
     };
-  } catch (e) {
-    return fail(e);
-  }
-}
-
-export async function confirmBookingAction(bookingId: string): Promise<ActionResult<ConfirmedBooking>> {
-  try {
-    const b = await confirmBooking(bookingId);
-    return { ok: true, data: { reference: b.reference, total: b.total } };
   } catch (e) {
     return fail(e);
   }
