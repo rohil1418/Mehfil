@@ -12,3 +12,8 @@ export const formatDate = (
   new Intl.DateTimeFormat("en-IN", { ...opts, timeZone: "UTC" }).format(
     new Date(`${iso}T00:00:00Z`)
   );
+
+export const formatDateTime = (iso: string) =>
+  new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(
+    new Date(iso)
+  );
