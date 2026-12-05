@@ -1,5 +1,5 @@
 import "server-only";
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/shared/lib/db";
 import type { BookingSummary } from "../types";
@@ -180,4 +180,13 @@ export function createTicketCode(reference: string) {
   if (!secret) throw new Error("Missing TICKET_SECRET in .env");
   const signature = createHmac("sha256", secret).update(reference).digest("base64url").slice(0, 16);
   return `${reference}.${signature}`;
+}
+
+export function verifyTicketCode(code: string): string | null {
+  const [reference, signature, ...rest] = code.trim().split(".");
+  if (!reference || !signature || rest.length > 0) return null;
+
+  const expected = Buffer.from(createTicketCode(reference).split(".")[1]);
+  const given = Buffer.from(signature);
+  return expected.length === given.length && timingSafeEqual(expected, given) ? reference : null;
 }
