@@ -61,6 +61,8 @@ model Concert {
   colorFrom  String
   colorTo    String
   about      String
+  imageUrl      String?
+  imagePublicId String?
   createdAt  DateTime     @default(now())
 
   artist     Artist       @relation(fields: [artistId], references: [id])
