@@ -23,4 +23,5 @@ export interface Concert {
   colors: [string, string];
   tiers: TicketTier[];
   about: string;
+  image?: string | null;
 }
