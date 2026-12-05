@@ -83,6 +83,7 @@ export interface ConcertInput {
   colorFrom: string;
   colorTo: string;
   about: string;
+  image: ConcertImage | null;
   tiers: TierInput[];
 }
 
@@ -112,5 +113,20 @@ export interface ConcertFormValues {
   colorFrom: string;
   colorTo: string;
   about: string;
+  image: ConcertImage | null;
   tiers: ConcertFormTier[];
+}
+
+export interface ConcertImage {
+  url: string;
+  publicId: string;
+}
+
+export interface UploadSignature {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  allowedFormats: string;
 }
