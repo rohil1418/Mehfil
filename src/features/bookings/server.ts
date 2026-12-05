@@ -1,3 +1,3 @@
 import "server-only";
 
-export { releaseExpiredHolds } from "./services/booking.service";
+export { releaseExpiredHolds, confirmBooking, BookingError } from "./services/booking.service";
