@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar, Footer } from "@/shared/components/layout";
 import { MotionProvider } from "@/shared/components/MotionProvider";
+import { UserMenu } from "@/features/auth";
 import { Suspense } from "react";
 
 const bricolage = Bricolage_Grotesque({
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${bricolage.variable} ${dmSans.variable}`}>
       <body className="flex min-h-screen flex-col">
         <MotionProvider>
-          <Navbar />
+          <Navbar authSlot={<UserMenu />} />
           <main className="flex-1">{children}</main>
           <Footer />
         </MotionProvider>
