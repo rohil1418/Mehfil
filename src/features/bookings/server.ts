@@ -7,4 +7,5 @@ export {
   getUserBookings,
   getBookingByReference,
   createTicketCode,
+  verifyTicketCode,
 } from "./services/booking.service";
