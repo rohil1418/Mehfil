@@ -5,7 +5,8 @@ import type { ActionResult } from "@/features/bookings";
 import { GENRES } from "@/features/concerts";
 import { checkIn } from "./services/admin.service";
 import { AdminError, createConcert, deleteConcert, updateConcert } from "./services/concerts-admin.service";
-import type { CheckInResult } from "./types";
+import type { CheckInResult, UploadSignature } from "./types";
+import { signUpload } from "./services/cloudinary";
 
 const NOT_ALLOWED = { ok: false, error: "Not allowed." } as const;
 
@@ -39,6 +40,9 @@ const concertSchema = z
     colorFrom: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Pick a valid colour"),
     colorTo: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Pick a valid colour"),
     about: text(10, 1000),
+    image: z
+      .object({ url: z.string().url().max(500), publicId: z.string().min(1).max(200) })
+      .nullable(),
     tiers: z
       .array(
         z.object({
@@ -108,6 +112,16 @@ export async function deleteConcertAction(id: string): Promise<ActionResult<null
   try {
     await deleteConcert(id);
     return { ok: true, data: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function signUploadAction(): Promise<ActionResult<UploadSignature>> {
+  if (!(await getAdminSession())) return NOT_ALLOWED;
+
+  try {
+    return { ok: true, data: signUpload() };
   } catch (e) {
     return fail(e);
   }
