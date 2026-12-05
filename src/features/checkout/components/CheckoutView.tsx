@@ -2,28 +2,23 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
-import { confirmBookingAction, createBookingAction } from "@/features/bookings";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { cancelBookingAction, createBookingAction } from "@/features/bookings";
 import type { Concert } from "@/features/concerts";
+import { createPaymentOrderAction, loadRazorpay, openCheckout, verifyPaymentAction } from "@/features/payments";
 import { calculatePricing, useTicketSelection } from "@/features/tickets";
 import { fadeUp, stagger } from "@/shared/lib/motion";
-import type { CustomerValues, FormErrors, PaymentMethod, PaymentValues } from "../types";
-import { validateCustomer, validatePayment } from "../validation";
+import type { CustomerValues, FormErrors } from "../types";
+import { validateCustomer } from "../validation";
 import { CheckoutSuccess } from "./CheckoutSuccess";
 import { CustomerDetails } from "./CustomerDetails";
 import { OrderSummary } from "./OrderSummary";
-import { PaymentMethods } from "./PaymentMethods";
-
-const emptyPayment: PaymentValues = { upiId: "", cardNumber: "", cardName: "", expiry: "", cvv: "", bank: "", wallet: "" };
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function CheckoutView({ concert }: { concert: Concert }) {
   const { quantities, clear } = useTicketSelection(concert.id);
   const pricing = calculatePricing(concert, quantities);
 
   const [customer, setCustomer] = useState<CustomerValues>({ name: "", email: "", phone: "" });
-  const [method, setMethod] = useState<PaymentMethod>("upi");
-  const [payment, setPayment] = useState<PaymentValues>(emptyPayment);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [status, setStatus] = useState<"idle" | "processing" | "done">("idle");
@@ -34,16 +29,17 @@ export function CheckoutView({ concert }: { concert: Concert }) {
     setCustomer((c) => ({ ...c, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined }));
   };
-  const updatePayment = (field: keyof PaymentValues, value: string) => {
-    setPayment((p) => ({ ...p, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: undefined }));
-  };
+
+  function stop(message: string) {
+    setSubmitError(message);
+    setStatus("idle");
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (status === "processing") return;
 
-    const found = { ...validateCustomer(customer), ...validatePayment(method, payment) };
+    const found = validateCustomer(customer);
     setErrors(found);
     if (Object.keys(found).length > 0) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
@@ -53,34 +49,56 @@ export function CheckoutView({ concert }: { concert: Concert }) {
     setSubmitError("");
     setStatus("processing");
 
+    let bookingId = "";
     try {
       const created = await createBookingAction({
         concertId: concert.id,
         customer,
         items: pricing.lines.map((l) => ({ tier: l.name, quantity: l.quantity })),
       });
-      if (!created.ok) {
-        setSubmitError(created.error);
-        setStatus("idle");
-        return;
+      if (!created.ok) return stop(created.error);
+      bookingId = created.data.bookingId;
+
+      const order = await createPaymentOrderAction(bookingId);
+      if (!order.ok) {
+        await cancelBookingAction(bookingId);
+        return stop(order.error);
       }
 
-      await wait(1600);
-
-      const confirmed = await confirmBookingAction(created.data.bookingId);
-      if (!confirmed.ok) {
-        setSubmitError(confirmed.error);
-        setStatus("idle");
-        return;
+      if (!(await loadRazorpay())) {
+        await cancelBookingAction(bookingId);
+        return stop("Could not load the payment window. Check your internet and try again.");
       }
 
-      setReference(confirmed.data.reference);
-      setPaid(confirmed.data.total);
+      const secondsLeft = Math.floor((new Date(created.data.expiresAt).getTime() - Date.now()) / 1000) - 20;
+      const outcome = await openCheckout({
+        order: order.data,
+        description: `${concert.artist} – ${concert.tour}`,
+        prefill: { name: customer.name, email: customer.email, contact: customer.phone },
+        timeoutSeconds: Math.max(secondsLeft, 60),
+        onFailure: (message) => setSubmitError(message),
+      });
+
+      if (outcome.status === "dismissed") {
+        await cancelBookingAction(bookingId);
+        return stop("Payment cancelled. Your tickets were released, you can try again.");
+      }
+
+      const verified = await verifyPaymentAction({
+        bookingId,
+        razorpay_payment_id: outcome.paymentId,
+        razorpay_signature: outcome.signature,
+      });
+      if (!verified.ok) return stop(verified.error);
+
+      setSubmitError("");
+      setReference(verified.data.reference);
+      setPaid(verified.data.total);
       clear();
       setStatus("done");
     } catch {
-      setSubmitError("Something went wrong. Please try again.");
-      setStatus("idle");
+      if (bookingId) await cancelBookingAction(bookingId).catch(() => {});
+      stop("Something went wrong. Please try again.");
     }
   }
 
@@ -124,15 +142,14 @@ export function CheckoutView({ concert }: { concert: Concert }) {
           <motion.div variants={fadeUp}>
             <CustomerDetails values={customer} errors={errors} onChange={updateCustomer} />
           </motion.div>
-          <motion.div variants={fadeUp}>
-            <PaymentMethods
-              method={method}
-              onMethodChange={setMethod}
-              values={payment}
-              errors={errors}
-              onChange={updatePayment}
-            />
-          </motion.div>
+          <motion.section variants={fadeUp} className="rounded-2xl border border-line bg-surface p-5">
+            <h2 className="font-display text-2xl font-bold">Payment</h2>
+            <p className="mt-2 flex items-start gap-2 text-sm text-muted">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+              You will pay in a secure Razorpay window with UPI, cards, net banking or wallets. Your card details never
+              touch our servers. Your tickets are held for 10 minutes once you start paying.
+            </p>
+          </motion.section>
         </form>
         <motion.div variants={fadeUp}>
           <OrderSummary concert={concert} pricing={pricing} processing={status === "processing"} />
