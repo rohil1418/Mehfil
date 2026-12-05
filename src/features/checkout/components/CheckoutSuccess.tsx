@@ -5,12 +5,11 @@ import { formatPrice } from "@/shared/lib/format";
 import { fadeUp, stagger } from "@/shared/lib/motion";
 
 interface Props {
-  email: string;
   amount: number;
   reference: string;
 }
 
-export function CheckoutSuccess({ email, amount, reference }: Props) {
+export function CheckoutSuccess({ amount, reference }: Props) {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show" className="mx-auto max-w-md py-16 text-center">
       <motion.svg viewBox="0 0 52 52" className="mx-auto h-24 w-24 text-emerald-500" initial="hidden" animate="show">
@@ -36,17 +35,20 @@ export function CheckoutSuccess({ email, amount, reference }: Props) {
       <motion.h1 variants={fadeUp} className="mt-6 font-display text-4xl font-extrabold">
         Booking confirmed
       </motion.h1>
-      <motion.p variants={fadeUp} className="mt-3 inline-block rounded-xl border border-dashed border-line bg-surface px-4 py-2 font-mono font-bold tracking-wider">
+      <motion.p
+        variants={fadeUp}
+        className="mt-3 inline-block rounded-xl border border-dashed border-line bg-surface px-4 py-2 font-mono font-bold tracking-wider"
+      >
         {reference}
       </motion.p>
       <motion.p variants={fadeUp} className="mt-3 text-muted">
-        We received {formatPrice(amount)}. Your tickets will be sent to {email}.
+        We received {formatPrice(amount)}. Your e-ticket with QR code is ready.
       </motion.p>
-      <motion.p variants={fadeUp} className="mt-1 text-xs text-muted">
-        Demo screen: the QR ticket comes in a later step.
-      </motion.p>
-      <motion.div variants={fadeUp}>
-        <Link href="/" className="mt-6 inline-block rounded-xl bg-accent px-6 py-3 font-bold text-white">
+      <motion.div variants={fadeUp} className="mt-6 flex flex-wrap justify-center gap-3">
+        <Link href={`/bookings/${reference}`} className="rounded-xl bg-accent px-6 py-3 font-bold text-white">
+          View ticket
+        </Link>
+        <Link href="/" className="rounded-xl border border-line px-6 py-3 font-bold text-primary">
           Browse more concerts
         </Link>
       </motion.div>
