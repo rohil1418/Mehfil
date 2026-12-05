@@ -3,6 +3,7 @@ import { MapPin, CalendarDays } from "lucide-react";
 import type { Concert } from "../types";
 import { getStartingPrice } from "../utils";
 import { formatDate, formatPrice } from "@/shared/lib/format";
+import { ConcertPoster } from "./ConcertPoster";
 
 export function ConcertCard({ concert: c }: { concert: Concert }) {
   return (
@@ -10,16 +11,18 @@ export function ConcertCard({ concert: c }: { concert: Concert }) {
       href={`/concerts/${c.id}`}
       className="group block overflow-hidden rounded-2xl border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10"
     >
-      <div
-        className="relative flex h-44 items-end overflow-hidden p-4"
-        style={{ background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})` }}
+      <ConcertPoster
+        image={c.image}
+        colors={c.colors}
+        sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+        className="flex h-44 items-end p-4"
       >
         <div className="absolute inset-0 bg-black/0 transition group-hover:bg-black/10" />
         <span className="relative font-display text-3xl font-extrabold leading-none text-white">{c.artist}</span>
         <span className="absolute right-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-xs font-bold text-primary">
           {formatDate(c.date)}
         </span>
-      </div>
+      </ConcertPoster>
       <div className="space-y-1.5 p-4">
         <h3 className="font-display text-lg font-bold">{c.tour}</h3>
         <p className="flex items-center gap-1.5 text-sm text-muted">
