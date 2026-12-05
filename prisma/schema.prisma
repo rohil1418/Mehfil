@@ -195,6 +195,7 @@ model Payment {
   provider          String        @default("razorpay")
   providerOrderId   String?       @unique
   providerPaymentId String?
+  providerSignature String?
   amount            Int
   status            PaymentStatus @default(CREATED)
   createdAt         DateTime      @default(now())
