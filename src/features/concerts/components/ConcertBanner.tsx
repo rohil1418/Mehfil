@@ -5,13 +5,11 @@ import { ArrowLeft } from "lucide-react";
 import type { Concert } from "../types";
 import { formatDate } from "@/shared/lib/format";
 import { fadeUp, stagger } from "@/shared/lib/motion";
+import { ConcertPoster } from "./ConcertPoster";
 
 export function ConcertBanner({ concert: c }: { concert: Concert }) {
   return (
-    <section
-      className="relative overflow-hidden text-white"
-      style={{ background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})` }}
-    >
+    <ConcertPoster image={c.image} colors={c.colors} priority sizes="100vw" className="text-white">
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
       <motion.div
         aria-hidden
@@ -48,6 +46,6 @@ export function ConcertBanner({ concert: c }: { concert: Concert }) {
           </motion.p>
         </motion.div>
       </div>
-    </section>
+    </ConcertPoster>
   );
 }
