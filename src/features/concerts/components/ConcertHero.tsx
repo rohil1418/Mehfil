@@ -5,6 +5,7 @@ import type { Concert } from "../types";
 import { getStartingPrice } from "../utils";
 import { formatDate, formatPrice } from "@/shared/lib/format";
 import { fadeUp, stagger } from "@/shared/lib/motion";
+import { ConcertPoster } from "./ConcertPoster";
 
 export function ConcertHero({ concert: c }: { concert: Concert }) {
   return (
@@ -30,9 +31,12 @@ export function ConcertHero({ concert: c }: { concert: Concert }) {
           href={`/concerts/${c.id}`}
           className="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface md:flex-row"
         >
-          <div
-            className="relative flex min-h-64 flex-1 flex-col justify-end overflow-hidden p-6 text-white md:p-8"
-            style={{ background: `linear-gradient(135deg, ${c.colors[0]}, ${c.colors[1]})` }}
+          <ConcertPoster
+            image={c.image}
+            colors={c.colors}
+            priority
+            sizes="(min-width: 1152px) 880px, 100vw"
+            className="flex min-h-64 flex-1 flex-col justify-end p-6 text-white md:p-8"
           >
             <motion.div
               aria-hidden
@@ -43,7 +47,7 @@ export function ConcertHero({ concert: c }: { concert: Concert }) {
             <span className="relative text-sm font-medium opacity-90">Now booking</span>
             <h2 className="relative font-display text-4xl font-extrabold md:text-6xl">{c.artist}</h2>
             <span className="relative mt-1 text-lg">{c.tour}</span>
-          </div>
+          </ConcertPoster>
 
           <div className="relative flex flex-col justify-center gap-1.5 border-t-2 border-dashed border-line p-6 md:w-64 md:border-l-2 md:border-t-0">
             <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full border border-line bg-background" />
