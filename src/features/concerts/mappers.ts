@@ -29,4 +29,5 @@ export const toConcert = (r: ConcertRow): Concert => ({
     available: Math.max(t.capacity - t.sold - t.held, 0),
   })),
   about: r.about,
+  image: r.imageUrl,
 });
