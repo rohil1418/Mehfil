@@ -31,7 +31,7 @@ export function Navbar({ authSlot }: { authSlot?: React.ReactNode }) {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease }}
       className={cn(
-        "sticky top-0 z-50 border-b bg-surface/90 backdrop-blur transition-shadow",
+        "sticky top-0 z-50 border-b bg-surface/90 backdrop-blur transition-shadow print:hidden",
         scrolled ? "border-line shadow-md shadow-primary/5" : "border-transparent"
       )}
     >

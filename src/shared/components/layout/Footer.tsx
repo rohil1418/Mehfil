@@ -12,7 +12,7 @@ const cols = [
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-line bg-surface">
+    <footer className="mt-20 border-t border-line bg-surface print:hidden">
       <motion.div
         variants={stagger}
         initial="hidden"
