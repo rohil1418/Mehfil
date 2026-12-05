@@ -1,2 +1,2 @@
-export { createBookingAction, confirmBookingAction, cancelBookingAction } from "./actions";
+export { createBookingAction, cancelBookingAction } from "./actions";
 export * from "./types";
