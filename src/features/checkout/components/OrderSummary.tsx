@@ -56,7 +56,7 @@ export function OrderSummary({ concert: c, pricing, processing }: Props) {
           </>
         )}
       </button>
-      <p className="mt-2 text-center text-xs text-muted">Payments are simulated in this demo.</p>
+      <p className="mt-2 text-center text-xs text-muted">Secure payment by Razorpay (test mode).</p>
     </aside>
   );
 }
