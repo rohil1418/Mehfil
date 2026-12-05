@@ -14,12 +14,10 @@ import { CheckoutSuccess } from "./CheckoutSuccess";
 import { CustomerDetails } from "./CustomerDetails";
 import { OrderSummary } from "./OrderSummary";
 
-export function CheckoutView({ concert }: { concert: Concert }) {
-  const { quantities, clear } = useTicketSelection(concert.id);
+export function CheckoutView({ concert, user }: { concert: Concert; user: { name: string; email: string } }) {  const { quantities, clear } = useTicketSelection(concert.id);
   const pricing = calculatePricing(concert, quantities);
 
-  const [customer, setCustomer] = useState<CustomerValues>({ name: "", email: "", phone: "" });
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [customer, setCustomer] = useState<CustomerValues>({ name: user.name, email: user.email, phone: "" });  const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [status, setStatus] = useState<"idle" | "processing" | "done">("idle");
   const [paid, setPaid] = useState(0);
@@ -102,8 +100,8 @@ export function CheckoutView({ concert }: { concert: Concert }) {
     }
   }
 
-  if (status === "done") return <CheckoutSuccess email={customer.email} amount={paid} reference={reference} />;
-
+  if (status === "done") return <CheckoutSuccess amount={paid} reference={reference} />;
+  
   if (pricing.count === 0) {
     return (
       <div className="py-20 text-center">
