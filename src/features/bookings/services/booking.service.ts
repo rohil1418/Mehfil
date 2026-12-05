@@ -1,6 +1,8 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/shared/lib/db";
+import type { BookingSummary } from "../types";
 import { MAX_PER_BOOKING, MAX_PER_TIER, calculatePricing } from "@/features/tickets";
 
 export const HOLD_MINUTES = 10;
@@ -127,4 +129,55 @@ export async function releaseExpiredHolds() {
     select: { id: true },
   });
   for (const { id } of expired) await release(id, "EXPIRED", true);
+}
+
+const bookingInclude = {
+  concert: { include: { artist: true, venue: true } },
+  items: { include: { tier: true } },
+} satisfies Prisma.BookingInclude;
+
+type BookingRow = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
+
+const toSummary = (b: BookingRow): BookingSummary => ({
+  reference: b.reference,
+  total: b.total,
+  customerName: b.customerName,
+  createdAt: b.createdAt.toISOString(),
+  concert: {
+    id: b.concert.id,
+    artist: b.concert.artist.name,
+    tour: b.concert.tour,
+    venue: b.concert.venue.name,
+    address: b.concert.venue.address,
+    city: b.concert.venue.city,
+    date: b.concert.date.toISOString().slice(0, 10),
+    time: b.concert.time,
+    doorsOpen: b.concert.doorsOpen,
+    colors: [b.concert.colorFrom, b.concert.colorTo],
+  },
+  items: b.items.map((i) => ({ tier: i.tier.name, quantity: i.quantity, unitPrice: i.unitPrice })),
+});
+
+export async function getUserBookings(userId: string): Promise<BookingSummary[]> {
+  const rows = await db.booking.findMany({
+    where: { userId, status: "CONFIRMED" },
+    include: bookingInclude,
+    orderBy: { createdAt: "desc" },
+  });
+  return rows.map(toSummary);
+}
+
+export async function getBookingByReference(reference: string, userId: string) {
+  const row = await db.booking.findFirst({
+    where: { reference, userId, status: "CONFIRMED" },
+    include: bookingInclude,
+  });
+  return row ? toSummary(row) : null;
+}
+
+export function createTicketCode(reference: string) {
+  const secret = process.env.TICKET_SECRET;
+  if (!secret) throw new Error("Missing TICKET_SECRET in .env");
+  const signature = createHmac("sha256", secret).update(reference).digest("base64url").slice(0, 16);
+  return `${reference}.${signature}`;
 }
