@@ -167,6 +167,7 @@ model Booking {
   total         Int
   createdAt     DateTime      @default(now())
   expiresAt     DateTime?
+  checkedInAt   DateTime?
 
   user          User?         @relation(fields: [userId], references: [id])
   concert       Concert       @relation(fields: [concertId], references: [id])
