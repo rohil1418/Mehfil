@@ -7,6 +7,7 @@ import { GENRES } from "@/features/concerts";
 import { Field } from "@/shared/components/ui/Field";
 import { createConcertAction, updateConcertAction } from "../actions";
 import type { ConcertFormTier, ConcertFormValues } from "../types";
+import { ImageUpload } from "./ImageUpload";
 
 const MAX_TIERS = 8;
 const inputCls =
@@ -54,6 +55,7 @@ export function ConcertForm({ initial, concertId }: { initial: ConcertFormValues
       colorFrom: v.colorFrom,
       colorTo: v.colorTo,
       about: v.about,
+      image: v.image,
       tiers: v.tiers.map((t) => ({ id: t.id, name: t.name, price: Number(t.price), capacity: Number(t.capacity) })),
     };
 
@@ -148,6 +150,10 @@ export function ConcertForm({ initial, concertId }: { initial: ConcertFormValues
           <Field label="City" required value={v.city} onChange={(e) => set("city", e.target.value)} />
           <div className="sm:col-span-2">
             <Field label="Full address" required value={v.address} onChange={(e) => set("address", e.target.value)} />
+          </div>
+            <div className="sm:col-span-2">
+            <p className="mb-1 text-sm font-medium">Poster image (optional)</p>
+            <ImageUpload value={v.image} onChange={(img) => set("image", img)} />
           </div>
         </div>
       </section>
