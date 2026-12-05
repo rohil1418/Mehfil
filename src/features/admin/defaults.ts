@@ -15,5 +15,6 @@ export const emptyConcertForm: ConcertFormValues = {
   colorFrom: "#3B1C8C",
   colorTo: "#E8285F",
   about: "",
+  image: null,
   tiers: [{ key: "new-1", name: "General", price: "1499", capacity: "500", sold: 0, held: 0, locked: false }],
 };
