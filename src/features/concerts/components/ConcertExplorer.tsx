@@ -2,27 +2,27 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search } from "lucide-react";
-import { GENRES, type Concert, type Genre } from "../types";
+import { GENRES, type Genre, type Listing } from "../types";
 import { ConcertCard } from "./ConcertCard";
 import { cn } from "@/shared/lib/utils";
 import { ease } from "@/shared/lib/motion";
 
-export function ConcertExplorer({ concerts }: { concerts: Concert[] }) {
+export function ConcertExplorer({ listings }: { listings: Listing[] }) {
   const [genre, setGenre] = useState<Genre | "All">("All");
   const [city, setCity] = useState("All");
   const [query, setQuery] = useState("");
 
-  const cities = useMemo(() => ["All", ...Array.from(new Set(concerts.map((c) => c.city)))], [concerts]);
+  const cities = useMemo(() => ["All", ...Array.from(new Set(listings.flatMap((l) => l.cities)))], [listings]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return concerts.filter(
-      (c) =>
-        (genre === "All" || c.genre === genre) &&
-        (city === "All" || c.city === city) &&
-        (!q || `${c.artist} ${c.tour} ${c.venue} ${c.city}`.toLowerCase().includes(q))
+    return listings.filter(
+      (l) =>
+        (genre === "All" || l.genre === genre) &&
+        (city === "All" || l.cities.includes(city)) &&
+        (!q || `${l.artist} ${l.title} ${l.cities.join(" ")}`.toLowerCase().includes(q))
     );
-  }, [concerts, genre, city, query]);
+  }, [listings, genre, city, query]);
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-14">
@@ -30,7 +30,7 @@ export function ConcertExplorer({ concerts }: { concerts: Concert[] }) {
         <div>
           <h2 className="font-display text-3xl font-extrabold">Upcoming concerts</h2>
           <p className="text-sm text-muted" aria-live="polite">
-            {filtered.length} {filtered.length === 1 ? "show" : "shows"} found
+            {filtered.length} {filtered.length === 1 ? "event" : "events"} found
           </p>
         </div>
         <div className="flex gap-2">
@@ -40,7 +40,7 @@ export function ConcertExplorer({ concerts }: { concerts: Concert[] }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search artist, city or venue"
+              placeholder="Search artist, city or tour"
               aria-label="Search concerts"
               className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-primary"
             />
@@ -84,16 +84,16 @@ export function ConcertExplorer({ concerts }: { concerts: Concert[] }) {
 
       <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence>
-          {filtered.map((c) => (
+          {filtered.map((l) => (
             <motion.div
-              key={c.id}
+              key={l.id}
               layout
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.35, ease }}
             >
-              <ConcertCard concert={c} />
+              <ConcertCard listing={l} />
             </motion.div>
           ))}
         </AnimatePresence>
