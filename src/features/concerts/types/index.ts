@@ -24,4 +24,20 @@ export interface Concert {
   tiers: TicketTier[];
   about: string;
   image?: string | null;
+  tourId?: string | null;
+}
+
+export interface Listing {
+  id: string;
+  href: string;
+  artist: string;
+  title: string;
+  genre: Genre;
+  image?: string | null;
+  colors: [string, string];
+  cities: string[];
+  shows: number;
+  firstDate: string;
+  lastDate: string;
+  fromPrice: number | null;
 }
