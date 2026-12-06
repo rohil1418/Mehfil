@@ -35,6 +35,7 @@ model Artist {
   name     String
   slug     String    @unique
   concerts Concert[]
+  tours    Tour[]
 }
 
 model Venue {
@@ -48,9 +49,10 @@ model Venue {
 }
 
 model Concert {
-  id         String       @id // readable slug, jaise aarav-sen-mumbai
+  id         String       @id 
   artistId   String
   venueId    String
+  tourId     String?
   tour       String
   genre      Genre
   date       DateTime     @db.Date
@@ -67,11 +69,13 @@ model Concert {
 
   artist     Artist       @relation(fields: [artistId], references: [id])
   venue      Venue        @relation(fields: [venueId], references: [id])
+  parent     Tour?        @relation(fields: [tourId], references: [id], onDelete: SetNull)
   tiers      TicketTier[]
   bookings   Booking[]
 
   @@index([date])
   @@index([genre])
+  @@index([tourId])
 }
 
 model TicketTier {
@@ -204,4 +208,37 @@ model Payment {
   createdAt         DateTime      @default(now())
 
   booking           Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Tour {
+  id             String      @id 
+  artistId       String
+  title          String
+  genre          Genre
+  language       String
+  ageLimit       String
+  duration       String?
+  about          String
+  tags           String[]    @default([])
+  colorFrom      String
+  colorTo        String
+  bannerUrl      String?
+  bannerPublicId String?
+  createdAt      DateTime    @default(now())
+
+  artist         Artist      @relation(fields: [artistId], references: [id])
+  shows          Concert[]
+  gallery        TourImage[]
+}
+
+model TourImage {
+  id       String @id @default(cuid())
+  tourId   String
+  url      String
+  publicId String
+  position Int    @default(0)
+
+  tour     Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId])
 }
