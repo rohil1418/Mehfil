@@ -19,8 +19,11 @@ export function ConcertBanner({ concert: c }: { concert: Concert }) {
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-6 md:pb-14">
-        <Link href="/" className="inline-flex items-center gap-1 text-sm text-white/80 transition-colors hover:text-white">
-          <ArrowLeft className="h-4 w-4" aria-hidden /> All concerts
+        <Link
+          href={c.tourId ? `/tours/${c.tourId}` : "/"}
+          className="inline-flex items-center gap-1 text-sm text-white/80 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden /> {c.tourId ? "All shows" : "All concerts"}
         </Link>
 
         <motion.div variants={stagger} initial="hidden" animate="show" className="mt-16 md:mt-24">
