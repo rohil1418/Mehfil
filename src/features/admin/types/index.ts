@@ -84,6 +84,7 @@ export interface ConcertInput {
   colorTo: string;
   about: string;
   image: ConcertImage | null;
+  tourId: string | null;
   tiers: TierInput[];
 }
 
@@ -114,6 +115,7 @@ export interface ConcertFormValues {
   colorTo: string;
   about: string;
   image: ConcertImage | null;
+  tourId: string;
   tiers: ConcertFormTier[];
 }
 
@@ -129,4 +131,57 @@ export interface UploadSignature {
   signature: string;
   folder: string;
   allowedFormats: string;
+}
+
+export type UploadKind = "concerts" | "tours";
+
+export interface AdminTourRow {
+  id: string;
+  artist: string;
+  title: string;
+  genre: string;
+  shows: number;
+  photos: number;
+}
+
+export interface TourOption {
+  id: string;
+  artist: string;
+  title: string;
+  genre: Genre;
+  language: string;
+  ageLimit: string;
+  about: string;
+  colorFrom: string;
+  colorTo: string;
+}
+
+export interface TourInput {
+  artist: string;
+  title: string;
+  genre: Genre;
+  language: string;
+  ageLimit: string;
+  duration: string;
+  about: string;
+  tags: string[];
+  colorFrom: string;
+  colorTo: string;
+  banner: ConcertImage | null;
+  gallery: ConcertImage[];
+}
+
+export interface TourFormValues {
+  artist: string;
+  title: string;
+  genre: Genre;
+  language: string;
+  ageLimit: string;
+  duration: string;
+  about: string;
+  tags: string;
+  colorFrom: string;
+  colorTo: string;
+  banner: ConcertImage | null;
+  gallery: ConcertImage[];
 }
