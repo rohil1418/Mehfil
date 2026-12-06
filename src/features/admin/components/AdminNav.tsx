@@ -7,6 +7,7 @@ import { cn } from "@/shared/lib/utils";
 const tabs = [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/concerts", label: "Concerts" },
+    { href: "/admin/tours", label: "Tours" },
     { href: "/admin/bookings", label: "Bookings" },
     { href: "/admin/check-in", label: "Check-in" },
 ];
