@@ -30,4 +30,5 @@ export const toConcert = (r: ConcertRow): Concert => ({
   })),
   about: r.about,
   image: r.imageUrl,
+  tourId: r.tourId,
 });
