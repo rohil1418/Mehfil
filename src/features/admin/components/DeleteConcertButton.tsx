@@ -2,9 +2,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { deleteConcertAction } from "../actions";
+import { deleteConcertAction, deleteTourAction } from "../actions";
 
-export function DeleteConcertButton({ id, name, blockedReason }: { id: string; name: string; blockedReason?: string }) {
+export function DeleteConcertButton({
+  id,
+  name,
+  blockedReason,
+  kind = "concert",
+}: {
+  id: string;
+  name: string;
+  blockedReason?: string;
+  kind?: "concert" | "tour";
+}) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -21,7 +31,7 @@ export function DeleteConcertButton({ id, name, blockedReason }: { id: string; n
   async function remove() {
     setBusy(true);
     setError("");
-    const res = await deleteConcertAction(id);
+    const res = kind === "tour" ? await deleteTourAction(id) : await deleteConcertAction(id);
     if (!res.ok) {
       setError(res.error);
       setBusy(false);
