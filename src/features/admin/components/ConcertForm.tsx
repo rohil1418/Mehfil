@@ -6,14 +6,22 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { GENRES } from "@/features/concerts";
 import { Field } from "@/shared/components/ui/Field";
 import { createConcertAction, updateConcertAction } from "../actions";
-import type { ConcertFormTier, ConcertFormValues } from "../types";
+import type { ConcertFormTier, ConcertFormValues, TourOption } from "../types";
 import { ImageUpload } from "./ImageUpload";
 
 const MAX_TIERS = 8;
 const inputCls =
   "w-full rounded-xl border border-line bg-background px-3 py-2.5 text-sm outline-none focus:border-primary";
 
-export function ConcertForm({ initial, concertId }: { initial: ConcertFormValues; concertId?: string }) {
+export function ConcertForm({
+  initial,
+  concertId,
+  tours,
+}: {
+  initial: ConcertFormValues;
+  concertId?: string;
+  tours: TourOption[];
+}) {
   const router = useRouter();
   const editing = Boolean(concertId);
   const [v, setV] = useState(initial);
@@ -34,6 +42,25 @@ export function ConcertForm({ initial, concertId }: { initial: ConcertFormValues
     }));
   const removeTier = (key: string) => setV((p) => ({ ...p, tiers: p.tiers.filter((t) => t.key !== key) }));
 
+  const hasTour = Boolean(v.tourId);
+
+  function pickTour(id: string) {
+    const t = tours.find((x) => x.id === id);
+    if (!t) return set("tourId", "");
+    setV((p) => ({
+      ...p,
+      tourId: t.id,
+      artist: t.artist,
+      tour: t.title,
+      genre: t.genre,
+      language: t.language,
+      ageLimit: t.ageLimit,
+      about: t.about,
+      colorFrom: t.colorFrom,
+      colorTo: t.colorTo,
+    }));
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (saving) return;
@@ -41,6 +68,7 @@ export function ConcertForm({ initial, concertId }: { initial: ConcertFormValues
     setError("");
 
     const payload = {
+      tourId: v.tourId || null,
       artist: v.artist,
       tour: v.tour,
       genre: v.genre,
@@ -81,6 +109,23 @@ export function ConcertForm({ initial, concertId }: { initial: ConcertFormValues
       <section className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="font-display text-2xl font-bold">Concert</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+            <label htmlFor="tour-select" className="mb-1 block text-sm font-medium">
+              Tour (optional)
+            </label>
+            <select id="tour-select" value={v.tourId} onChange={(e) => pickTour(e.target.value)} className={inputCls}>
+              <option value="">No tour (single show)</option>
+              {tours.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.artist} – {t.title}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-muted">
+              Choosing a tour fills the details below and shows this concert on that tour's page. Artist and tour name
+              come from the tour.
+            </p>
+          </div>
           <Field label="Artist or band" required value={v.artist} onChange={(e) => set("artist", e.target.value)} />
           <Field label="Tour or show name" required value={v.tour} onChange={(e) => set("tour", e.target.value)} />
           <div>
