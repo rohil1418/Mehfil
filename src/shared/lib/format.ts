@@ -17,3 +17,6 @@ export const formatDateTime = (iso: string) =>
   new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(
     new Date(iso)
   );
+
+  export const formatDateRange = (first: string, last: string) =>
+  first === last ? formatDate(first) : `${formatDate(first)} – ${formatDate(last)}`;
