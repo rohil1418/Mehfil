@@ -4,5 +4,7 @@ export { BookingsTable } from "./components/BookingsTable";
 export { CheckInForm } from "./components/CheckInForm";
 export { ConcertForm } from "./components/ConcertForm";
 export { ConcertsTable } from "./components/ConcertsTable";
-export { emptyConcertForm } from "./defaults";
+export { TourForm } from "./components/TourForm";
+export { ToursTable } from "./components/ToursTable";
+export { emptyConcertForm, emptyTourForm } from "./defaults";
 export * from "./types";
