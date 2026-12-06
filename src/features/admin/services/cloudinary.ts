@@ -1,8 +1,11 @@
 import "server-only";
 import { v2 as cloudinary } from "cloudinary";
-import type { UploadSignature } from "../types";
+import type { UploadKind, UploadSignature } from "../types";
 
-export const UPLOAD_FOLDER = "mehfil/concerts";
+export const UPLOAD_FOLDERS: Record<UploadKind, string> = {
+  concerts: "mehfil/concerts",
+  tours: "mehfil/tours",
+};
 const ALLOWED_FORMATS = "jpg,jpeg,png,webp";
 
 function config() {
@@ -16,19 +19,20 @@ function config() {
   return { cloudName, apiKey, apiSecret };
 }
 
-export function signUpload(): UploadSignature {
+export function signUpload(kind: UploadKind): UploadSignature {
   const { cloudName, apiKey, apiSecret } = config();
+  const folder = UPLOAD_FOLDERS[kind];
   const timestamp = Math.floor(Date.now() / 1000);
-  const params = { timestamp, folder: UPLOAD_FOLDER, allowed_formats: ALLOWED_FORMATS };
+  const params = { timestamp, folder, allowed_formats: ALLOWED_FORMATS };
   const signature = cloudinary.utils.api_sign_request(params, apiSecret);
-  return { cloudName, apiKey, timestamp, signature, folder: UPLOAD_FOLDER, allowedFormats: ALLOWED_FORMATS };
+  return { cloudName, apiKey, timestamp, signature, folder, allowedFormats: ALLOWED_FORMATS };
 }
 
 export function isOurImage(url: string, publicId: string) {
   const { cloudName } = config();
   return (
     url.startsWith(`https://res.cloudinary.com/${cloudName}/image/upload/`) &&
-    publicId.startsWith(`${UPLOAD_FOLDER}/`)
+    Object.values(UPLOAD_FOLDERS).some((folder) => publicId.startsWith(`${folder}/`))
   );
 }
 
