@@ -3,37 +3,17 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { cloudinaryLoader } from "@/shared/lib/cloudinary";
-import { signUploadAction } from "../actions";
-import type { ConcertImage } from "../types";
-
-const MAX_BYTES = 5 * 1024 * 1024;
-const TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-async function uploadToCloudinary(file: File): Promise<ConcertImage> {
-  const sig = await signUploadAction();
-  if (!sig.ok) throw new Error(sig.error);
-
-  const { cloudName, apiKey, timestamp, signature, folder, allowedFormats } = sig.data;
-  const body = new FormData();
-  body.append("file", file);
-  body.append("api_key", apiKey);
-  body.append("timestamp", String(timestamp));
-  body.append("signature", signature);
-  body.append("folder", folder);
-  body.append("allowed_formats", allowedFormats);
-
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json?.error?.message ?? "Upload failed. Please try again.");
-  return { url: json.secure_url as string, publicId: json.public_id as string };
-}
+import { IMAGE_TYPES, checkImageFile, uploadToCloudinary } from "../upload";
+import type { ConcertImage, UploadKind } from "../types";
 
 export function ImageUpload({
   value,
   onChange,
+  kind = "concerts",
 }: {
   value: ConcertImage | null;
   onChange: (image: ConcertImage | null) => void;
+  kind?: UploadKind;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -44,13 +24,13 @@ export function ImageUpload({
     e.target.value = "";
     if (!file) return;
 
-    if (!TYPES.includes(file.type)) return setError("Only JPG, PNG or WebP images are allowed.");
-    if (file.size > MAX_BYTES) return setError("Image must be 5 MB or smaller.");
+    const problem = checkImageFile(file);
+    if (problem) return setError(problem);
 
     setBusy(true);
     setError("");
     try {
-      onChange(await uploadToCloudinary(file));
+      onChange(await uploadToCloudinary(file, kind));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
     } finally {
@@ -66,7 +46,7 @@ export function ImageUpload({
             <Image
               loader={cloudinaryLoader}
               src={value.url}
-              alt="Poster preview"
+              alt="Image preview"
               fill
               sizes="448px"
               className="object-cover"
@@ -75,7 +55,7 @@ export function ImageUpload({
               type="button"
               onClick={() => onChange(null)}
               disabled={busy}
-              aria-label="Remove poster image"
+              aria-label="Remove image"
               className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/70 text-white"
             >
               <X className="h-4 w-4" aria-hidden />
@@ -89,7 +69,7 @@ export function ImageUpload({
             className="flex h-full w-full flex-col items-center justify-center gap-2 text-sm text-muted"
           >
             <ImagePlus className="h-8 w-8" aria-hidden />
-            Click to upload a poster
+            Click to upload
           </button>
         )}
 
@@ -102,7 +82,7 @@ export function ImageUpload({
         )}
       </div>
 
-      <input ref={inputRef} type="file" accept={TYPES.join(",")} onChange={onPick} className="sr-only" aria-label="Poster image" />
+      <input ref={inputRef} type="file" accept={IMAGE_TYPES.join(",")} onChange={onPick} className="sr-only" aria-label="Upload image" />
 
       {value && (
         <button
