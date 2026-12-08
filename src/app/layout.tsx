@@ -16,6 +16,7 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dmsans" });
 export const metadata: Metadata = {
   title: "Mehfil – Live concert tickets",
   description: "Book tickets for live concerts of your favourite singers.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
