@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Mail, MapPin, Phone, Ticket } from "lucide-react";
+import { Mail, Phone, Ticket } from "lucide-react";
 import { site } from "@/shared/config/site";
 import { fadeUp, stagger } from "@/shared/lib/motion";
 

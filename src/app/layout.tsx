@@ -4,7 +4,6 @@ import "./globals.css";
 import { Navbar, Footer } from "@/shared/components/layout";
 import { MotionProvider } from "@/shared/components/MotionProvider";
 import { UserMenu } from "@/features/auth";
-import { Suspense } from "react";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
