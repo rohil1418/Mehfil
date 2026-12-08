@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Link2, Mail, Share2 } from "lucide-react";
 
@@ -15,12 +15,12 @@ const itemCls =
 export function ShareButton({ path, title, text }: Props) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [canNativeShare, setCanNativeShare] = useState(false);
+const canNativeShare = useSyncExternalStore(
+  () => () => {},
+  () => typeof navigator.share === "function",
+  () => false,
+);
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setCanNativeShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
-  }, []);
 
   useEffect(() => {
     if (!open) return;
