@@ -42,3 +42,7 @@ BETTER_AUTH_URL="http://localhost:3000"
 
 RAZORPAY_KEY_ID="rzp_test_xxxxxxxx"
 RAZORPAY_KEY_SECRET="xxxxxxxxxxxxxxxx"
+
+CLOUDINARY_CLOUD_NAME="tera-cloud-name"
+CLOUDINARY_API_KEY="123456789012345"
+CLOUDINARY_API_SECRET="xxxxxxxxxxxxxxxxxxxx"
