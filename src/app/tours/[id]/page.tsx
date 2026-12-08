@@ -10,6 +10,7 @@ import {
   TourHeader,
 } from "@/features/tours";
 import { getTourById } from "@/features/tours/server";
+import { cloudinaryOgImage } from "@/shared/lib/cloudinary";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +20,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const tour = await getTourById(id);
   if (!tour) return { title: "Event not found" };
+
+  const cities = [...new Set(tour.shows.map((s) => s.city))].join(", ");
+  const title = `${tour.artist} – ${tour.title} | Mehfil`;
+  const description = `Book tickets for ${tour.artist} – ${tour.title}${cities ? ` in ${cities}` : ""}.`;
+  const image = tour.image ? cloudinaryOgImage(tour.image) : undefined;
+
   return {
-    title: `${tour.artist} – ${tour.title} | Mehfil`,
-    description: `Book tickets for ${tour.artist} – ${tour.title}.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: `/tours/${tour.id}`,
+      images: image ? [{ url: image, width: 1200, height: 630 }] : undefined,
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: image ? [image] : undefined,
+    },
   };
 }
 
