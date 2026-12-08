@@ -6,6 +6,7 @@ import { ConcertPoster } from "@/features/concerts";
 import { formatDate } from "@/shared/lib/format";
 import { fadeUp, stagger } from "@/shared/lib/motion";
 import type { Tour } from "../types";
+import { ShareButton } from "@/shared/components/ShareButton";
 
 export function TourHeader({ tour: t }: { tour: Tour }) {
   const first = t.shows[0];
@@ -28,9 +29,16 @@ export function TourHeader({ tour: t }: { tour: Tour }) {
         <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden /> All concerts
         </Link>
-        <h1 className="mt-3 font-display text-3xl font-extrabold md:text-5xl">
-          {t.artist} – {t.title}
-        </h1>
+        <div className="mt-3 flex items-start justify-between gap-4">
+          <h1 className="font-display text-3xl font-extrabold md:text-5xl">
+            {t.artist} – {t.title}
+          </h1>
+          <ShareButton
+            path={`/tours/${t.id}`}
+            title={`${t.artist} – ${t.title}`}
+            text={`Book tickets for ${t.artist} – ${t.title} on Mehfil.`}
+          />
+        </div>
       </motion.div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
