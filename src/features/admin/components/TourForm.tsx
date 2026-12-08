@@ -140,7 +140,7 @@ export function TourForm({ initial, tourId }: { initial: TourFormValues; tourId?
       <section className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="font-display text-2xl font-bold">Banner image</h2>
         <p className="mb-3 mt-1 text-sm text-muted">
-          Shown at the top of the tour page and on the home card. If empty, a show's poster is used.
+          Shown at the top of the tour page and on the home card. If empty, a show&apos;s poster is used.
         </p>
         <ImageUpload kind="tours" value={v.banner} onChange={(img) => set("banner", img)} />
       </section>

@@ -42,8 +42,6 @@ export function ConcertForm({
     }));
   const removeTier = (key: string) => setV((p) => ({ ...p, tiers: p.tiers.filter((t) => t.key !== key) }));
 
-  const hasTour = Boolean(v.tourId);
-
   function pickTour(id: string) {
     const t = tours.find((x) => x.id === id);
     if (!t) return set("tourId", "");
@@ -122,7 +120,7 @@ export function ConcertForm({
               ))}
             </select>
             <p className="mt-1 text-xs text-muted">
-              Choosing a tour fills the details below and shows this concert on that tour's page. Artist and tour name
+              Choosing a tour fills the details below and shows this concert on that tour&apos;s page. Artist and tour name
               come from the tour.
             </p>
           </div>
@@ -216,7 +214,7 @@ export function ConcertForm({
           </button>
         </div>
         <p className="mt-1 text-sm text-muted">
-          Price is in rupees. Changing a price affects only new bookings. Capacity can't go below tickets already sold.
+          Price is in rupees. Changing a price affects only new bookings. Capacity can&apos;t go below tickets already sold.
         </p>
 
         <ul className="mt-4 space-y-3">
